@@ -1,6 +1,7 @@
 import { execSync } from "node:child_process";
 import fs from "node:fs";
 import { pathToFileURL } from "node:url";
+import { annotateFont, fontFileName } from "./annotate.js";
 import { validate } from "./validate.js";
 
 export const startMarker = "### START-OF-ICON-MAP";
@@ -39,7 +40,10 @@ export function build() {
 		process.exit(1);
 	}
 
-	const iconMap = fs.readdirSync("./mappings").map((file) => {
+	console.log("Annotating font with the app mapping...");
+	annotateFont(`./dist/${fontFileName}`);
+
+	const iconMap = fs.readdirSync("./mappings").filter((file) => file !== ".DS_Store").map((file) => {
 		const iconName = file.replace(".svg", "");
 		const appNames = fs.readFileSync(`./mappings/${file}`, "utf8").trim();
 		return {
